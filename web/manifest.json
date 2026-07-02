@@ -1,13 +1,14 @@
 {
-    "name": "timecube",
-    "short_name": "timecube",
+    "name": "TimeCube",
+    "short_name": "TimeCube",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#3B7DD8",
+    "theme_color": "#3B7DD8",
+    "description": "A seamless interval timer — tap a tile, start the clock.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
+    "categories": ["productivity", "utilities"],
     "icons": [
         {
             "src": "icons/Icon-192.png",
