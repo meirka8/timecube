@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:vibration/vibration.dart';
 import '../models/timer_preset.dart';
 
 class TimerProvider extends ChangeNotifier {
@@ -80,9 +81,21 @@ class TimerProvider extends ChangeNotifier {
         _timer?.cancel();
         _isRunning = false;
         _isFinished = true;
+        _onFinished();
         notifyListeners();
       }
     });
+  }
+
+  Future<void> _onFinished() async {
+    if (kIsWeb) return; // vibration not supported on web
+    if (_ringMode == RingMode.vibration || _ringMode == RingMode.both) {
+      final hasVibrator = (await Vibration.hasVibrator()) == true;
+      if (hasVibrator) {
+        // Three short pulses to signal completion
+        Vibration.vibrate(pattern: [0, 300, 200, 300, 200, 600]);
+      }
+    }
   }
 
   void pauseResume() {

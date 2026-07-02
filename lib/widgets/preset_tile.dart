@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../providers/timer_provider.dart';
 
@@ -12,7 +13,6 @@ class PresetTile extends StatelessWidget {
     final preset = timer.presets[index];
     final scheme = Theme.of(context).colorScheme;
 
-    // Distinct pastel colors per tile
     final tileColors = [
       (scheme.primaryContainer, scheme.onPrimaryContainer),
       (scheme.secondaryContainer, scheme.onSecondaryContainer),
@@ -22,20 +22,31 @@ class PresetTile extends StatelessWidget {
     final (bg, fg) = tileColors[index % tileColors.length];
 
     return GestureDetector(
-      onTap: () => timer.startTimer(index),
+      onTap: () {
+        HapticFeedback.mediumImpact();
+        timer.startTimer(index);
+      },
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
+        duration: const Duration(milliseconds: 150),
         decoration: BoxDecoration(
           color: bg,
           borderRadius: BorderRadius.circular(24),
         ),
         child: Center(
-          child: Text(
-            preset.displayLabel,
-            style: Theme.of(context).textTheme.displayMedium?.copyWith(
-                  color: fg,
-                  fontWeight: FontWeight.w800,
-                ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                preset.displayLabel,
+                style: Theme.of(context).textTheme.displayMedium?.copyWith(
+                      color: fg,
+                      fontWeight: FontWeight.w800,
+                    ),
+              ),
+              const SizedBox(height: 6),
+              Icon(Icons.play_circle_outline_rounded,
+                  color: fg.withValues(alpha: 0.5), size: 28),
+            ],
           ),
         ),
       ),
