@@ -4,8 +4,11 @@ import 'providers/timer_provider.dart';
 import 'screens/home_screen.dart';
 import 'screens/settings_screen.dart';
 import 'theme/app_theme.dart';
+import 'services/widget_service.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await WidgetService.init();
   runApp(
     ChangeNotifierProvider(
       create: (_) => TimerProvider(),

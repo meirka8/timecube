@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vibration/vibration.dart';
 import '../models/timer_preset.dart';
+import '../services/widget_service.dart';
 
 class TimerProvider extends ChangeNotifier {
   static const _presetsKey = 'presets';
@@ -52,6 +53,8 @@ class TimerProvider extends ChangeNotifier {
     final rm = prefs.getInt(_ringModeKey);
     if (rm != null) _ringMode = RingMode.values[rm];
     notifyListeners();
+    // Push preset labels to widget on load
+    WidgetService.updatePresets(_presets.map((p) => p.displayLabel).toList());
   }
 
   Future<void> _save() async {
@@ -76,11 +79,16 @@ class TimerProvider extends ChangeNotifier {
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (_remainingSeconds > 0) {
         _remainingSeconds--;
+        WidgetService.updateTimer(
+          timeText: formattedTime,
+          label: _presets[_activeIndex!].displayLabel,
+        );
         notifyListeners();
       } else {
         _timer?.cancel();
         _isRunning = false;
         _isFinished = true;
+        WidgetService.updateTimer(timeText: 'Done!', label: 'Tap to open');
         _onFinished();
         notifyListeners();
       }
@@ -122,6 +130,7 @@ class TimerProvider extends ChangeNotifier {
   void updatePreset(int index, TimerPreset preset) {
     _presets[index] = preset;
     _save();
+    WidgetService.updatePresets(_presets.map((p) => p.displayLabel).toList());
     notifyListeners();
   }
 
